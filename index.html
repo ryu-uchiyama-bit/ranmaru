@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>蘭〇 VIP公式LINE ご案内</title>
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+</head>
+<body style="background:#000; color:#d4af37; text-align:center; padding-top:40vh; font-family:sans-serif;">
+  <p>VIPコンシェルジュへ接続中...</p>
+  <script>
+    const LIFF_ID = "ここにLIFF_ID";
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbzv2KL5om6ZoxWYGd5jrtud8ZUVpJhB_VUKoyD6XQASgtjcTX_4v7FbJi5mXHEBgQEXww/exec";
+    const LINE_ADD_URL = "https://line.me/R/ti/p/@182odrmo";
+
+    liff.init({ liffId: LIFF_ID }).then(async () => {
+      if (!liff.isLoggedIn()) {
+        liff.login();
+        return;
+      }
+      const params = new URLSearchParams(window.location.search);
+      const source = params.get("source") || "その他WEB";
+      const profile = await liff.getProfile();
+
+      // GASへ「誰がどの媒体から来たか」を送信
+      await fetch(GAS_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "track_source",
+          userId: profile.userId,
+          displayName: profile.displayName,
+          source: source
+        })
+      });
+
+      // 記録完了後、公式LINEのトーク画面へ自動遷移
+      window.location.href = LINE_ADD_URL;
+    }).catch((err) => {
+      alert("エラーが発生しました: " + err);
+    });
+  </script>
+</body>
+</html>
